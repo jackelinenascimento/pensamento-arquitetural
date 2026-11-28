@@ -3,574 +3,878 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pensamento Arquitetural para Devs · DevFest Cloud São Paulo</title>
+  <title>Arquitetura de Software — Capítulos 21 a 27</title>
   <style>
-    :root { font-family: "Segoe UI", system-ui, sans-serif; color-scheme: dark; background: #18181b; color: #f5f3ef; }
+    :root {
+      --ink: #080d21;
+      --muted: #667085;
+      --paper: #f7f8fc;
+      --surface: #ffffff;
+      --accent: #6d3ff2;
+      --accent-soft: #eee8ff;
+      --blue: #0f766e;
+      --yellow: #eab308;
+      --line: rgba(8, 13, 33, .14);
+    }
+
     * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    body { margin: 0; display: flex; flex-direction: column; min-height: 100dvh; }
-    main { flex: 1; display: grid; min-width: 0; }
-    .slide { --bg: #18181b; --fg: #f5f3ef; --accent: #c4b5fd; --line: #665977; --panel: #292334; display: grid; align-items: center; color: var(--fg); background: var(--bg); }
-    .light { --bg: #f5f3ef; --fg: #18181b; --accent: #5420b0; --line: #b2a1ca; --panel: #ebe4f5; }
-    .statement { background: radial-gradient(ellipse at 85% 10%, #3b225e, #18181b 69%); }
-    .canvas { width: min(100%, 91rem); margin: auto; padding: clamp(1.1rem, 3cqw, 3rem) clamp(1.1rem, 5.2cqw, 5rem); }
-    h1, h2, h3, p, figure, dl { margin: 0; }
-    h1, h2 { font-weight: 790; line-height: 1; letter-spacing: -.05em; text-wrap: balance; max-width: 26ch; margin-bottom: .45em; }
-    h1, .statement h2 { font-size: clamp(2.6rem, 6.1cqw, 6.3rem); }
-    h2 { font-size: clamp(2rem, 4.6cqw, 4.7rem); }
-    h3 { color: var(--accent, #c4b5fd); font-size: clamp(1.05rem, 1.9cqw, 1.4rem); margin-bottom: .45em; }
-    p, li, dd { font-size: clamp(1rem, 1.95cqw, 1.65rem); line-height: 1.36; }
-    .eyebrow { color: var(--accent); font-weight: 750; font-size: clamp(.8rem, 1.35cqw, 1.05rem); text-transform: uppercase; letter-spacing: .13em; margin-bottom: 1em; }
-    .statement .eyebrow { color: #a3e635; }
-    .big { max-width: 38ch; font-size: clamp(1.25rem, 2.65cqw, 2.45rem); text-wrap: pretty; }
-    .cue { color: var(--accent); margin-top: .75em; font-weight: 650; }
-    img { display: block; max-width: 100%; }
-    .portrait { width: 100%; height: min(31cqh, 18rem); object-fit: cover; }
-    .portrait { width: auto; aspect-ratio: 1; object-position: center 30%; }
-    .book { height: min(34cqh, 18rem); width: auto; }
-    dl > div { display: grid; grid-template-columns: minmax(9rem, 1fr) 2.3fr; gap: 1rem; padding: .58em 0; border-top: 1px solid var(--line); }
-    dt { font-size: clamp(1rem, 1.8cqw, 1.5rem); font-weight: 710; color: var(--accent); }
-    dd { margin: 0; }
-    .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem 2rem; padding-left: 1.5em; }
-    .checklist li { font-weight: 650; border-bottom: 1px solid var(--line); padding-block: .45em; }
-    nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; padding: .55rem; border-top: 1px solid #665977; }
-    button { font: inherit; font-size: .9rem; color: inherit; background: #282331; padding: .35rem .6rem; border: 1px solid #837891; cursor: pointer; border-radius: .25rem; }
-    button:disabled { opacity: .55; cursor: default; }
-    :focus-visible { outline: 3px solid #9773ea; outline-offset: 3px; }
-    #status { text-align: center; min-width: 5.5rem; font-size: .85rem; }
-    @media (max-width: 650px) {
-      dl > div, .checklist { grid-template-columns: 1fr; gap: .45rem; }
-      .portrait, .book { height: min(24cqh, 11rem); }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #070914;
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
     }
-    a, li::marker { color: var(--accent); }
-    :fullscreen > body > nav { display: none; }
-    @page { size: 12in 6.75in; margin: 0; }
-    @media print {
-      :root { background: white; color-scheme: light; }
-      body, main { display: block; }
-      nav { display: none !important; }
-      .slide, .slide[hidden] { display: grid !important; height: 6.75in; break-after: page; break-inside: avoid; }
-      .slide:last-child { break-after: auto; }
-      .statement .eyebrow { color: var(--accent); }
-      .canvas { padding: .38in .5in; }
-      h1, .statement h2 { font-size: 3.6rem; }
-      h2 { font-size: 2.7rem; }
-      p, li, dd { font-size: 1.3rem; }
+
+    button { font: inherit; }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
     }
-    .photo-stage .canvas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 4cqw; align-content: center; }
-    .photo-stage .editorial { display: contents; }
-    .photo-stage .eyebrow, .photo-stage :is(h1, h2), .photo-stage .editorial > div { grid-column: 1; }
-    .photo-stage :is(h1, h2) { font-size: clamp(2.5rem, 4.7cqw, 5rem); }
-    .photo-stage .editorial-photo { grid-area: 1 / 2 / 4 / 3; width: 100%; height: min(73cqh, 47rem); object-fit: cover; align-self: center; }
-    .profile .portrait { height: min(52cqh, 30rem); }
-    .drawing { display: block; width: 100%; max-height: 49cqh; overflow: visible; }
-    .drawing text { fill: var(--fg); font: 600 25px "Segoe UI", sans-serif; }
-    .drawing .accent { fill: var(--accent); font-weight: 730; }
-    .drawing .middle { text-anchor: middle; }
-    .drawing .end { text-anchor: end; }
-    .drawing .sub { font-size: 22px; font-weight: 500; }
-    .drawing .tiny { font-size: 19px; font-weight: 500; }
-    .drawing .ink, .drawing .faint { fill: none; stroke: var(--accent); stroke-width: 3; }
-    .drawing .faint { opacity: .68; stroke-dasharray: 5 6; stroke-width: 2; }
-    .drawing .fill, .drawing .region { fill: var(--accent); }
-    .drawing .medium { opacity: .65; }
-    .drawing .soft { opacity: .32; }
-    .four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 3rem; }
-    .four > div { display: block; }
-    .four dt { margin-bottom: .28em; }
-    .law { margin: 0; padding-left: 1.3rem; border-left: .3rem solid #a3e635; }
-    .law p { font-size: clamp(1.6rem, 4.6cqw, 4.8rem); font-weight: 730; line-height: 1.05; max-width: 27ch; text-wrap: balance; }
-    .law cite { display: block; font-size: clamp(.95rem, 1.35cqw, 1.2rem); margin-top: .8em; font-style: normal; }
-    @media (max-width: 700px) {
-      .photo-stage .canvas { display: block; }
-      .photo-stage .editorial-photo { margin-top: 1rem; height: min(32cqh, 16rem); }
-      .drawing { min-height: 8rem; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(330px, .82fr);
+      gap: clamp(28px, 5vw, 82px);
+      padding: clamp(38px, 6vw, 88px);
+      background:
+        linear-gradient(90deg, transparent 0 68%, rgba(15, 118, 110, .05) 68% 100%),
+        var(--paper);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(40px);
+      transition: opacity .32s ease, transform .32s ease, visibility .32s;
     }
-    @media print {
-      .photo-stage .editorial-photo { height: 43cqh; }
-      .photo-stage :is(h1, h2) { font-size: 2.7rem; }
-      .law { border-color: var(--accent); }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
     }
-    .canvas { width: min(100%, 103rem); }
-    .slide :is(h1, h2)[tabindex="-1"]:focus { outline: none; }
-    @media print {
-      .photo-stage .editorial-photo { height: 43cqh; }
+
+    .content {
+      align-self: center;
+      max-width: 860px;
     }
-    .diagram-stage .editorial { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(1rem, 4cqw, 4rem); }
-    .diagram-stage .drawing { max-height: 42cqh; }
-    @media screen and (max-width: 700px) {
-      .diagram-stage .editorial { grid-template-columns: 1fr; }
+
+    .chapter {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      color: var(--blue);
+      font-size: clamp(14px, 1.35vw, 20px);
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
     }
-    .intro-grid { display: grid; align-items: center; gap: clamp(1rem, 3cqw, 3rem); }
-    .intro-grid { grid-template-columns: 1.35fr 1fr; }
-    .intro-grid .portrait { height: min(51cqh, 29rem); width: 100%; object-fit: contain; object-position: center; }
-    .definition { max-width: 41ch; font-size: clamp(1.4rem, 3.35cqw, 3.25rem); line-height: 1.24; }
-    @media screen {
-      :fullscreen > body { width: 100vw; height: 100vh; display: grid; place-items: center; background: #111; overflow: hidden; }
-      :fullscreen > body > main { width: min(100vw, 177.7777778vh); height: min(100vh, 56.25vw); overflow: hidden; container-type: size; }
-      :fullscreen .drawing { max-height: 46cqh; }
-      :fullscreen .photo-stage .editorial-photo { height: min(68cqh, 47rem); }
+
+    .chapter::before {
+      content: "";
+      width: 48px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--accent);
     }
-    @media screen and (max-width: 700px) {
-      .intro-grid { grid-template-columns: 1fr; }
-      .intro-grid .portrait { width: auto; height: 24cqh; }
+
+    h1 {
+      max-width: 900px;
+      margin: 0 0 20px;
+      font-size: clamp(44px, 5.5vw, 86px);
+      line-height: .98;
+      letter-spacing: -.045em;
     }
-    @media print {
-      :root { print-color-adjust: exact; }
-      .slide, .slide[hidden] { background: var(--bg); }
-      .slide.statement { background: radial-gradient(ellipse at 85% 10%, #3b225e, #18181b 69%); }
-      .statement .eyebrow { color: #a3e635; }
+
+    .thesis {
+      max-width: 820px;
+      margin: 0 0 34px;
+      color: var(--blue);
+      font-size: clamp(22px, 2.25vw, 34px);
+      line-height: 1.25;
+      font-weight: 600;
     }
-    .decision-cycle { counter-reset: decision; list-style: none; margin: 0; padding: 0; }
-    .decision-cycle li { counter-increment: decision; display: grid; grid-template-columns: 1.5em minmax(11em, 1fr) 2fr; align-items: baseline; gap: .55em; padding-block: .24em; border-bottom: 1px solid var(--line); }
-    .decision-cycle li::before { content: counter(decision, decimal-leading-zero); font-weight: 720; color: var(--accent); }
-    .decision-cycle strong { color: var(--accent); }
-    @media screen and (max-width: 700px) {
-      .decision-cycle li { grid-template-columns: 1.5em 1fr; }
-      .decision-cycle span { grid-column: 2; }
+
+    ul {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
-    .cover h1 { max-width: none; font-size: clamp(2.9rem, 7.6cqw, 8.6rem); margin-bottom: .24em; }
-    .cover h1 span { display: block; color: var(--accent); }
-    .cover .big { max-width: 44ch; }
-    .cover .byline { margin-top: clamp(1.7rem, 5cqh, 3.5rem); padding-top: .75em; border-top: 1px solid var(--line); font-weight: 650; }
-    @media print { .cover h1 { font-size: 4.9rem; } }
-    .portrait-frame { position: relative; isolation: isolate; justify-self: center; max-width: 88%; }
-    .portrait-frame::before { content: ""; position: absolute; inset: 4% -4% -4% 4%; z-index: -1; border: 2px solid #a3e635; border-radius: .45rem 1.75rem .45rem 1.75rem; transform: rotate(3deg); }
-    .intro-grid .portrait-frame .portrait { display: block; width: auto; max-width: 100%; height: auto; max-height: min(47cqh, 26rem); aspect-ratio: auto; border-radius: .45rem 1.75rem .45rem 1.75rem; transform: rotate(-3deg); }
-    .bibliography { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.5fr); gap: clamp(1.4rem, 5cqw, 5rem); align-items: center; }
-    .book-display { display: grid; place-items: center; padding: clamp(.9rem, 2.2cqw, 2rem); background: var(--panel); border-left: .25rem solid var(--accent); border-radius: 0 1.25rem 1.25rem 0; }
-    .bibliography .book { display: block; width: auto; height: auto; max-width: 100%; max-height: min(57cqh, 27rem); box-shadow: .2rem .55rem 1.3rem #18181b33; }
-    .bibliography h2 { max-width: 18ch; margin-bottom: .32em; }
-    .book-credit { font-weight: 600; }
-    .chapter { margin-top: clamp(1rem, 3cqh, 2rem); padding-top: .8rem; border-top: 1px solid var(--line); }
-    .chapter .cue { margin: 0 0 .35em; }
-    @media screen and (max-width: 650px) {
-      .bibliography { grid-template-columns: 1fr; }
-      .bibliography .book { max-height: 26cqh; }
+
+    li {
+      position: relative;
+      padding-left: 28px;
+      color: #1f2937;
+      font-size: clamp(17px, 1.45vw, 23px);
+      line-height: 1.35;
     }
-    .decision-spectrum { margin-top: clamp(.8rem, 2cqh, 1.65rem); }
-    .spectrum-criteria { list-style: none; padding: 0; margin: 0 0 .95em; }
-    .spectrum-criteria li { display: grid; grid-template-columns: 1fr minmax(1rem, .65fr) 1fr; align-items: center; gap: .65em; margin-block: .45em; font-weight: 630; }
-    .spectrum-criteria li span:nth-child(2) { border-top: 1px dashed var(--accent); }
-    .spectrum-criteria li span:last-child { text-align: right; }
-    .spectrum-band { display: flex; justify-content: space-between; align-items: center; padding: .45em .7em; border-radius: .6em; background: linear-gradient(90deg, #5420b0 8%, #c4b5fd 85%); font-size: clamp(1.4rem, 3cqw, 2.6rem); }
-    .spectrum-band strong:first-child { color: #fff; }
-    .decision-spectrum figcaption { margin-top: .75em; font-size: clamp(.75rem, 1.15cqw, 1rem); }
-    .spectrum-positions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.4rem, 1.1cqw, 1.2rem); list-style: none; margin: 0; padding: .45em 0 0; }
-    .spectrum-positions li { display: grid; justify-items: center; align-content: start; gap: .28em; padding: 0 .3em; text-align: center; font-size: clamp(.8rem, 1.45cqw, 1.35rem); line-height: 1.2; }
-    .spectrum-positions strong { display: grid; place-items: center; width: 1.65em; height: 1.65em; border-radius: 50%; color: #fff; background: var(--accent); }
-    .spectrum-question { margin-top: clamp(.6rem, 1.6cqh, 1.25rem); }
-    .spectrum-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.6rem, 2cqw, 1.6rem); margin-top: .9em; }
-    .spectrum-pillars > div { padding: .5em .65em; border-top: 2px solid var(--accent); background: var(--panel); }
-    .spectrum-pillars h3 { font-size: clamp(.85rem, 1.45cqw, 1.25rem); }
-    .spectrum-pillars p { font-size: clamp(.8rem, 1.3cqw, 1.15rem); line-height: 1.35; }
-    #slide-6 { max-width: none; font-size: clamp(2rem, 4cqw, 4.7rem); }
-    [aria-labelledby="slide-6"] .drawing { max-height: 36cqh; }
-    .spectrum-pillars .pillars-source { margin-top: .35em; font-size: clamp(.72rem, 1cqw, .9rem); }
-    .frozen-example blockquote { margin: .95em 0; padding-left: .8em; border-left: .2rem solid #a3e635; font-size: clamp(1rem, 1.95cqw, 1.65rem); line-height: 1.36; }
-    .radar-actions > div { display: block; padding: .38em 0; border-top: 1px solid var(--line); }
-    .radar-actions dt { font-weight: 750; }
-    .radar-actions dd { margin-top: .12em; font-size: clamp(.9rem, 1.55cqw, 1.45rem); line-height: 1.27; }
-    .drawing .radar-on-dark { fill: #fff; }
-    .drawing .radar-inner-dot { fill: #fff; }
-    #slide-9 { max-width: none; font-size: clamp(2rem, 4cqw, 4.7rem); }
-    .trade-definition { max-width: 49ch; font-size: clamp(1.25rem, 2.8cqw, 2.35rem); line-height: 1.26; }
-    .drawing.trade-diagram { margin-top: .65em; max-height: 35cqh; }
-    .drawing .trade-node { fill: #fff; font-size: 21px; }
-    .trade-method li { grid-template-columns: 1.5em minmax(12rem, 1.35fr) 1fr; padding: .44em 0; }
-    .trade-transition { font-size: clamp(1.2rem, 2.4cqw, 2rem); }
-    @media screen and (max-width: 700px) {
-      .trade-method li { grid-template-columns: 1.5em 1fr; }
+
+    li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .58em;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
     }
-    .trade-matrix { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; font-size: clamp(1rem, 1.75cqw, 1.6rem); line-height: 1.25; }
-    .trade-matrix th, .trade-matrix td { padding: .55em .65em; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
-    .trade-matrix thead { background: var(--panel); color: var(--accent); }
-    .trade-matrix th:first-child { width: 23%; }
-    .trade-matrix th:nth-child(2) { width: 32%; }
-    .trade-matrix tbody th { color: var(--accent); }
-    .drivers-examples { margin-top: .9em; }
-    .drivers-examples > div, .closing-practices > div { padding-block: .38em; }
-    .closing-compare { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3cqw, 3rem); }
-    .closing-compare > div { border-top: 2px solid var(--accent); padding: 1em; background: var(--panel); }
-    .closing-compare .big { margin-bottom: .55em; font-weight: 650; }
-    .driver-matrix th:first-child { width: 46%; }
-    .driver-matrix th:nth-child(2) { width: 54%; }
-    .closing-flow { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65em; }
-    .closing-flow li { display: flex; align-items: baseline; gap: .55em; padding: .65em; background: var(--panel); border-top: 2px solid var(--accent); }
-    .closing-flow strong { color: var(--accent); }
-    .closing-credit { margin-top: .5em; font-size: .9rem; }
-    .closing-practices dt { display: flex; gap: .6em; align-items: center; }
-    .closing-practices svg { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .closing-checklist { gap: .7em 2em; }
-    .closing-checklist li { font-size: clamp(1.08rem, 2.05cqw, 1.8rem); }
-    .closing-message { max-width: 48ch; color: var(--accent); }
-    @media screen and (max-width: 650px) {
-      .closing-compare { grid-template-columns: 1fr; }
-      .closing-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .visual {
+      align-self: center;
+      min-height: 62vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(28px, 3vw, 48px);
+      border: 1px solid var(--line);
+      border-radius: 36px 4px 36px 4px;
+      background: rgba(255,255,255,.46);
+      box-shadow: 0 25px 60px rgba(8,13,33,.08);
     }
-    .closing-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); align-items: center; gap: clamp(1.6rem, 5cqw, 4.5rem); }
-    .closing-intro h2 { margin-bottom: .32em; font-size: clamp(2.9rem, 6.15cqw, 7rem); }
-    .closing-intro h2 span { display: block; color: var(--accent); }
-    .closing-name { font-weight: 620; }
-    .closing-contacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.8rem, 2cqw, 1.75rem); }
-    .closing-contacts a { min-width: 0; display: grid; justify-items: start; gap: .32em; padding: clamp(.6rem, 1.35cqw, 1.35rem); background: var(--panel); border: 1px solid var(--line); border-radius: .75rem; color: var(--fg); text-decoration: none; font-size: clamp(.9rem, 1.5cqw, 1.4rem); }
-    .closing-contacts a:hover strong { text-decoration: underline; }
-    .closing-contacts img { width: 100%; height: auto; margin-bottom: .42em; border-radius: .28rem; }
-    .closing-contacts span { color: var(--accent); font-size: .8em; overflow-wrap: anywhere; }
-    @media screen and (max-width: 650px) {
-      .closing-layout { grid-template-columns: 1fr; }
-      .closing-contacts { max-width: 27rem; }
+
+    .number {
+      color: var(--accent);
+      font-size: clamp(90px, 13vw, 190px);
+      line-height: .8;
+      font-weight: 700;
+      letter-spacing: -.08em;
     }
-      .pillars-connection { margin-top: .55em; font-size: clamp(.82rem, 1.35cqw, 1.15rem); color: var(--accent); font-weight: 650; }
+
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 34px 0;
+    }
+
+    .keywords span {
+      padding: 9px 13px;
+      border: 1px solid rgba(15,118,110,.35);
+      border-radius: 999px;
+      color: var(--blue);
+      font-size: clamp(13px, 1vw, 16px);
+      font-weight: 650;
+    }
+
+    blockquote {
+      margin: 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      color: var(--ink);
+      font-family: Georgia, serif;
+      font-size: clamp(21px, 2vw, 30px);
+      line-height: 1.25;
+    }
+
+    .final-slide {
+      grid-template-columns: minmax(390px, .9fr) minmax(520px, 1.1fr);
+      background:
+        radial-gradient(circle at 78% 48%, rgba(109,63,242,.12), transparent 28%),
+        var(--paper);
+    }
+
+    .final-map {
+      position: relative;
+      align-self: center;
+      width: min(42vw, 610px);
+      aspect-ratio: 1;
+      margin: auto;
+    }
+
+    .final-map::before,
+    .final-map::after {
+      content: "";
+      position: absolute;
+      inset: 16%;
+      border: 1px solid rgba(15,118,110,.22);
+      border-radius: 50%;
+    }
+
+    .final-map::after {
+      inset: 30%;
+      border-color: rgba(109,63,242,.28);
+    }
+
+    .map-center,
+    .map-item {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border-radius: 50%;
+      box-shadow: 0 16px 32px rgba(8,13,33,.12);
+    }
+
+    .map-center {
+      inset: 35%;
+      z-index: 2;
+      background: var(--accent);
+      color: white;
+      font-size: clamp(21px, 2vw, 30px);
+      font-weight: 800;
+    }
+
+    .map-item {
+      width: 25%;
+      aspect-ratio: 1;
+      padding: 10px;
+      border: 1px solid rgba(15,118,110,.24);
+      background: var(--surface);
+      color: var(--blue);
+      font-size: clamp(12px, 1.15vw, 17px);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .map-item:nth-child(2) { left: 37.5%; top: 0; }
+    .map-item:nth-child(3) { right: 2%; top: 20%; }
+    .map-item:nth-child(4) { right: 2%; bottom: 20%; }
+    .map-item:nth-child(5) { left: 37.5%; bottom: 0; }
+    .map-item:nth-child(6) { left: 2%; bottom: 20%; }
+    .map-item:nth-child(7) { left: 2%; top: 20%; }
+
+    .closing {
+      margin-top: 32px;
+      padding-left: 20px;
+      border-left: 5px solid var(--accent);
+      color: var(--ink);
+      font-family: Georgia, serif;
+      font-size: clamp(20px, 1.8vw, 28px);
+      line-height: 1.3;
+    }
+
+    .cover-slide {
+      grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr);
+      background:
+        radial-gradient(circle at 78% 28%, rgba(109,63,242,.18), transparent 23%),
+        linear-gradient(120deg, var(--paper) 0 68%, var(--accent-soft) 68% 100%);
+    }
+
+    .club-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 44px;
+      color: var(--blue);
+      font-size: clamp(17px, 1.5vw, 22px);
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .club-mark span {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px 4px 14px 4px;
+      background: var(--accent);
+      color: white;
+      letter-spacing: -.05em;
+    }
+
+    .cover-slide h1 { max-width: 820px; }
+
+    .cover-meta {
+      margin-top: 42px;
+      color: var(--muted);
+      font-size: clamp(16px, 1.25vw, 20px);
+      font-weight: 600;
+    }
+
+    .book-cover {
+      align-self: center;
+      justify-self: center;
+      width: min(28vw, 390px);
+      height: auto;
+      display: block;
+      border-radius: 4px 16px 16px 4px;
+      box-shadow: -16px 18px 0 #5eead4, 0 38px 70px rgba(8,13,33,.22);
+      transform: rotate(2deg);
+    }
+
+    .footer {
+      position: fixed;
+      z-index: 20;
+      left: clamp(20px, 3vw, 46px);
+      right: clamp(20px, 3vw, 46px);
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .progress {
+      width: min(340px, 42vw);
+      height: 4px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(8,13,33,.14);
+    }
+
+    .progress span {
+      display: block;
+      width: 14.285%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width .3s ease;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .controls button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(8,13,33,.16);
+      border-radius: 50%;
+      background: rgba(255,255,255,.72);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .controls button:hover { background: var(--surface); }
+
+    .counter {
+      min-width: 52px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      align-self: center;
+    }
+
+    @media (max-width: 850px) {
+      body { overflow: auto; }
+      .deck { min-height: 100vh; height: auto; }
+      .slide {
+        position: relative;
+        display: none;
+        grid-template-columns: 1fr;
+        min-height: 100vh;
+        overflow-y: auto;
+        padding: 48px 28px 90px;
+      }
+      .slide.active { display: grid; }
+      .visual { min-height: 340px; }
+      .number { font-size: 100px; }
+      .final-slide { grid-template-columns: 1fr; }
+      .final-map { width: min(82vw, 560px); }
+      .cover-slide { grid-template-columns: 1fr; }
+      .book-cover { width: min(58vw, 330px); }
+    }
+
+    /* Identidade visual dos encontros anteriores do Clube Leitura Dev */
+    .slide {
+      grid-template-columns: minmax(0, 1.22fr) minmax(320px, .78fr);
+      gap: clamp(22px, 3.5vw, 58px);
+      padding: clamp(52px, 6vw, 92px) clamp(54px, 6.8vw, 106px) clamp(82px, 8vw, 112px);
+      background: #fbf8f2 url("fundo.png") center / 100% 100% no-repeat;
+    }
+
+    .content { align-self: start; padding-top: clamp(8px, 2vh, 24px); }
+
+    .chapter {
+      margin-bottom: clamp(24px, 3vh, 38px);
+      color: #237414;
+      font-size: clamp(17px, 1.4vw, 22px);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .chapter::before { display: none; }
+
+    h1 {
+      margin-bottom: 22px;
+      color: #080d21;
+      font-size: clamp(42px, 4.6vw, 72px);
+      line-height: 1.02;
+    }
+
+    .thesis {
+      color: #080d21;
+      font-size: clamp(20px, 1.8vw, 28px);
+      line-height: 1.28;
+      font-weight: 500;
+    }
+
+    ul { gap: 16px; }
+
+    li {
+      color: #111827;
+      font-size: clamp(17px, 1.38vw, 22px);
+      line-height: 1.3;
+    }
+
+    li::before { background: #237414; }
+
+    .visual {
+      align-self: end;
+      min-height: auto;
+      margin-bottom: 4vh;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .number, .keywords { display: none; }
+
+    blockquote {
+      position: relative;
+      padding: 18px 0 0;
+      border: 0;
+      color: #5b21e8;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: clamp(22px, 2.15vw, 34px);
+      line-height: 1.18;
+      font-weight: 800;
+      text-align: center;
+      text-shadow:
+        0 0 5px rgba(251,248,242,.98),
+        0 0 12px rgba(251,248,242,.98),
+        0 0 20px rgba(251,248,242,.9);
+    }
+
+    blockquote::before { display: none; }
+
+    .footer {
+      left: auto;
+      right: 22px;
+      bottom: 18px;
+      justify-content: flex-end;
+    }
+    .progress { display: none; }
+
+    .controls {
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 8px 24px rgba(8,13,33,.12);
+      opacity: .42;
+      transition: opacity .2s ease;
+    }
+
+    .controls:hover,
+    .controls:focus-within { opacity: 1; }
+
+    .controls button {
+      border-color: rgba(91,33,232,.2);
+      background: #eee8ff;
+      color: #5b21e8;
+    }
+
+    .controls #fullscreen { font-size: 20px; line-height: 1; }
+
+    .counter { color: #237414; font-weight: 700; }
+
+    .cover-slide {
+      grid-template-columns: minmax(0, 1.05fr) minmax(330px, .95fr);
+      background: #fbf8f2 url("fundo.png") center / 100% 100% no-repeat;
+    }
+
+    .cover-slide .content { align-self: center; padding-top: 0; }
+
+    .club-mark {
+      margin-bottom: 32px;
+      color: #080d21;
+      font-size: clamp(24px, 2.2vw, 36px);
+      letter-spacing: -.04em;
+    }
+
+    .club-mark img { width: 66px; height: auto; }
+    .club-mark span {
+      display: inline;
+      width: auto;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
+      color: #080d21;
+      letter-spacing: -.04em;
+    }
+    .club-mark b { color: #5b21e8; }
+
+    .cover-slide h1 {
+      max-width: 790px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: clamp(48px, 5.3vw, 78px);
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -.045em;
+      text-transform: none;
+    }
+
+    .cover-slide .thesis {
+      color: #237414;
+      font-size: clamp(20px, 1.75vw, 28px);
+      font-weight: 750;
+    }
+
+    .cover-intro {
+      max-width: 760px;
+      margin: -4px 0 28px;
+      color: #1f2937;
+      font-size: clamp(16px, 1.25vw, 20px);
+      line-height: 1.4;
+    }
+
+    .cover-meta {
+      padding-top: 22px;
+      border-top: 3px solid #237414;
+      color: #237414;
+      font-size: clamp(20px, 2vw, 32px);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .book-cover {
+      width: min(27vw, 380px);
+      border-radius: 18px;
+      box-shadow: 0 22px 45px rgba(8,13,33,.16);
+      transform: none;
+    }
+
+    .final-slide {
+      grid-template-columns: minmax(390px, .9fr) minmax(500px, 1.1fr);
+      background: #fbf8f2 url("fundo.png") center / 100% 100% no-repeat;
+    }
+
+    .final-map::before { border-color: rgba(35,116,20,.3); }
+    .final-map::after { border-color: rgba(91,33,232,.3); }
+    .map-center { background: #5b21e8; }
+    .map-item { border-color: rgba(35,116,20,.3); color: #237414; }
+    .final-map .map-item { font-size: clamp(14px, 1.25vw, 18px); }
+    .closing { border-left-color: #237414; color: #5b21e8; font-family: "Segoe UI", Arial, sans-serif; font-weight: 800; }
+
+    .long-title {
+      max-width: 830px;
+      font-size: clamp(38px, 4.15vw, 64px);
+      line-height: 1.02;
+    }
+
+    .thanks-slide {
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+      background: #fbf8f2 url("fundo.png") center / 100% 100% no-repeat;
+    }
+
+    .thanks-slide .content { align-self: center; }
+
+    .thanks-slide h1 { max-width: 760px; }
+
+    .special-thanks {
+      max-width: 760px;
+      margin: 0;
+      color: #080d21;
+      font-size: clamp(20px, 1.75vw, 28px);
+      line-height: 1.4;
+    }
+
+    .special-thanks strong { color: #237414; }
+
+    .feedback-callout {
+      align-self: center;
+      max-width: 520px;
+      padding-left: clamp(28px, 4vw, 58px);
+      border-left: 4px solid #237414;
+    }
+
+    .feedback-callout h2 {
+      margin: 0 0 18px;
+      color: #5b21e8;
+      font-size: clamp(30px, 3vw, 46px);
+      line-height: 1.08;
+    }
+
+    .feedback-callout p {
+      margin: 0 0 24px;
+      color: #111827;
+      font-size: clamp(18px, 1.45vw, 23px);
+      line-height: 1.4;
+    }
+
+    .feedback-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feedback-qr {
+      width: clamp(180px, 15vw, 220px);
+      height: auto;
+      padding: 9px;
+      border: 2px solid #237414;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    @media (max-width: 850px) {
+      .slide { grid-template-columns: 1fr; background-size: cover; }
+      .visual { margin-bottom: 0; }
+      .cover-slide, .final-slide { grid-template-columns: 1fr; }
+      .thanks-slide { grid-template-columns: 1fr; }
+      .thanks-slide { padding-top: 28px; }
+      .thanks-slide .chapter { margin-bottom: 18px; }
+      .thanks-slide h1 { margin-bottom: 14px; }
+      .feedback-callout { padding: 26px 0 0; border-left: 0; border-top: 4px solid #237414; }
+      .feedback-actions { align-items: center; }
+      .feedback-qr { width: 150px; flex: 0 0 150px; }
+      .controls { gap: 4px; padding: 3px; }
+      .controls button { width: 34px; height: 34px; }
+      .counter { min-width: 40px; font-size: 12px; }
+      .cover-slide h1 { font-size: clamp(44px, 11.5vw, 70px); }
+      .final-slide > * { min-width: 0; }
+      .final-map { width: 100%; max-width: 560px; }
+      .long-title { font-size: clamp(38px, 10vw, 60px); }
+    }
   </style>
 </head>
 <body>
-  <main aria-label="Slides da palestra">
-    <section class="slide dark statement cover" aria-labelledby="slide-1">
-      <div class="canvas">
-        <p class="eyebrow">DevFest Cloud São Paulo</p>
-        <h1 id="slide-1" tabindex="-1">Pensamento Arquitetural <span>para Devs</span></h1>
-        <p class="big">Do código às decisões que moldam sistemas.</p>
-        <p class="byline">Jackeline Nascimento</p>
+  <main class="deck" aria-live="polite">
+    <section class="slide active cover-slide">
+      <div class="content">
+        <div class="club-mark"><img src="leitura-dev-logo.png" alt=""><span>leitura<b>.dev</b></span></div>
+        <h1>Fundamentos da Arquitetura de Software</h1>
+        <p class="thesis">Parte III — Técnicas e habilidades sociais</p>
+        <p class="cover-intro">Um arquiteto eficaz combina conhecimento técnico com as habilidades necessárias para pensar arquiteturalmente, guiar equipes e comunicar a arquitetura a diferentes stakeholders.</p>
+        <div class="cover-meta">Capítulos 21 a 27</div>
       </div>
+      <img class="book-cover" src="capa-fundamentos-arquitetura-2ed.jpg" alt="Capa do livro Fundamentos da Arquitetura de Software, 2ª edição">
     </section>
-    <section class="slide light profile" hidden aria-labelledby="slide-2">
-      <div class="canvas">
-        <p class="eyebrow">Sobre mim</p>
-        <h2 id="slide-2" tabindex="-1">Jackeline Nascimento</h2>
-        <div class="intro-grid"><div><p class="big">Engenheira de Software Backend Sênior</p><ul><li>Desenvolvo e evoluo sistemas backend, conciliando requisitos técnicos e necessidades de negócio.</li><li>Sou pós-graduada em Arquitetura de Software pela FIAP.</li><li>Criei o Leitura Dev para discutir livros técnicos a partir de situações reais do trabalho de desenvolvimento.</li></ul></div><figure class="portrait-frame"><img class="portrait" src="devfest-jackeline.jpg" alt="Jackeline Nascimento"></figure></div>
-      </div>
-    </section>
-    <section class="slide dark statement" hidden aria-labelledby="slide-3">
-      <div class="canvas">
-        <p class="eyebrow">Conceito central</p>
-        <h2 id="slide-3" tabindex="-1">Pensamento arquitetural</h2>
-        <p class="definition">Compreender o sistema além da implementação, reconhecer alternativas e avaliar as consequências das decisões técnicas dentro do contexto de negócio.</p>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-4">
-      <div class="canvas">
-        <p class="eyebrow">Visão geral dos quatro pilares</p>
-        <h2 id="slide-4" tabindex="-1">Quatro pilares do pensamento arquitetural</h2>
-        <dl class="four"><div><dt>Arquitetura e design</dt><dd>Qual é o alcance?</dd></div><div><dt>Amplitude técnica</dt><dd>Que alternativas consigo enxergar?</dd></div><div><dt>Trade-offs</dt><dd>Que custo aceito em troca de um ganho?</dd></div><div><dt>Direcionadores de negócio</dt><dd>O que é mais importante neste contexto?</dd></div></dl>
-      </div>
-    </section>
-    <section class="slide light diagram" hidden aria-labelledby="slide-5">
-      <div class="canvas">
-        <p class="eyebrow">Arquitetura e design</p>
-        <h2 id="slide-5" tabindex="-1">Arquitetura versus design</h2>
-        <figure class="decision-spectrum">
-          <ul class="spectrum-criteria">
-            <li><span>Trade-offs mais relevantes</span><span aria-hidden="true"></span><span>Trade-offs menos relevantes</span></li>
-            <li><span>Maior esforço de mudança</span><span aria-hidden="true"></span><span>Menor esforço de mudança</span></li>
-            <li><span>Pensamento estratégico</span><span aria-hidden="true"></span><span>Pensamento tático</span></li>
-          </ul>
-          <div class="spectrum-band"><strong>Arquitetura</strong><strong>Design</strong></div>
-          <ol class="spectrum-positions" aria-label="Exemplos de decisões no espectro">
-            <li><strong>A</strong><span>Separar pagamentos em um serviço</span></li>
-            <li><strong>B</strong><span>Definir um contrato entre serviços</span></li>
-            <li><strong>C</strong><span>Reorganizar módulos internos</span></li>
-            <li><strong>D</strong><span>Renomear uma função privada</span></li>
-          </ol>
 
-          <p class="cue spectrum-question">Arquitetura e design se complementam. A posição de cada decisão depende do contexto e do alcance da mudança.</p>
-          <figcaption>Adaptado da figura 2.1 · Mark Richards e Neal Ford · 2ª edição</figcaption>
-        </figure>
+    <section class="slide">
+      <div class="content">
+        <div class="chapter">Capítulo 21</div>
+        <h1>Decisões arquiteturais</h1>
+        <p class="thesis">O arquiteto reúne informações, decide no último momento responsável e comunica a decisão às pessoas afetadas.</p>
+        <ul>
+          <li>Uma decisão é arquiteturalmente significativa quando afeta estrutura, características, dependências, interfaces ou técnicas de construção.</li>
+          <li>Os antipadrões surgem ao evitar decisões, omitir justificativas ou deixá-las dispersas em e-mails.</li>
+          <li>ADRs registram status, contexto, decisão, consequências, conformidade e notas em uma fonte única.</li>
+        </ul>
+      </div>
+      <aside class="visual">
+        <div class="number">21</div>
+        <div class="keywords"><span>Decidir</span><span>Justificar</span><span>Registrar</span></div>
+        <blockquote>Que decisão recente do seu time deveria ter sido registrada em um ADR?</blockquote>
+      </aside>
+    </section>
+
+    <section class="slide">
+      <div class="content">
+        <div class="chapter">Capítulo 22</div>
+        <h1>Analisando o risco arquitetural</h1>
+        <p class="thesis">A análise transforma percepções subjetivas em uma avaliação compartilhada dos riscos da arquitetura.</p>
+        <ul>
+          <li>A matriz combina impacto e probabilidade para classificar riscos como baixos, médios ou altos.</li>
+          <li>A avaliação cruza características arquiteturais críticas com os contextos do sistema e acompanha a direção do risco.</li>
+          <li>O risk storming passa por identificação, consenso e mitigação, devendo continuar durante todo o ciclo de vida.</li>
+        </ul>
+      </div>
+      <aside class="visual">
+        <div class="number">22</div>
+        <div class="keywords"><span>Impacto</span><span>Probabilidade</span><span>Prioridade</span></div>
+        <blockquote>Quais riscos só aparecem quando diferentes pessoas analisam a arquitetura juntas?</blockquote>
+      </aside>
+    </section>
+
+    <section class="slide">
+      <div class="content">
+        <div class="chapter">Capítulo 23</div>
+        <h1>Diagramando a arquitetura</h1>
+        <p class="thesis">Diagramas comunicam a topologia e criam um entendimento compartilhado sobre a arquitetura.</p>
+        <ul>
+          <li>A consistência representacional situa cada detalhe dentro da visão mais ampla do sistema.</li>
+          <li>Camadas separam a topologia arquitetural dos detalhes de implementação.</li>
+          <li>UML, C4 e ArchiMate ajudam a padronizar a comunicação, mas admitem exceções quando o contexto exige.</li>
+        </ul>
+      </div>
+      <aside class="visual">
+        <div class="number">23</div>
+        <div class="keywords"><span>Contexto</span><span>Consistência</span><span>Comunicação</span></div>
+        <blockquote>Um diagrama precisa seguir um padrão ou apenas comunicar bem para seu público?</blockquote>
+      </aside>
+    </section>
+
+    <section class="slide">
+      <div class="content">
+        <div class="chapter">Capítulo 24</div>
+        <h1>Tornando as equipes eficazes</h1>
+        <p class="thesis">O arquiteto lidera a implementação ao colaborar com a equipe e ajustar sua orientação ao contexto.</p>
+        <ul>
+          <li>Limites apertados demais sufocam a equipe, enquanto limites frouxos transferem decisões arquiteturais aos desenvolvedores.</li>
+          <li>A liderança elástica varia o envolvimento conforme a experiência da equipe e a complexidade do projeto.</li>
+          <li>Checklists e princípios de design oferecem orientação prática sem prescrever cada detalhe da solução.</li>
+        </ul>
+      </div>
+      <aside class="visual">
+        <div class="number">24</div>
+        <div class="keywords"><span>Colaboração</span><span>Autonomia</span><span>Limites</span></div>
+        <blockquote>Como saber se o arquiteto está orientando a equipe ou controlando demais?</blockquote>
+      </aside>
+    </section>
+
+    <section class="slide">
+      <div class="content">
+        <div class="chapter">Capítulo 25</div>
+        <h1>Habilidades de negociação e liderança</h1>
+        <p class="thesis">Negociação e liderança permitem construir relações colaborativas com equipes e stakeholders.</p>
+        <ul>
+          <li>O arquiteto coleta informações, identifica a prioridade real e quantifica demandas quando necessário.</li>
+          <li>Com desenvolvedores, apresenta a justificativa antes da decisão e conduz a conversa com linguagem colaborativa.</li>
+          <li>A liderança combina os 4 Cs, pragmatismo, visão de futuro e exemplo pessoal.</li>
+        </ul>
+      </div>
+      <aside class="visual">
+        <div class="number">25</div>
+        <div class="keywords"><span>Influência</span><span>Clareza</span><span>Confiança</span></div>
+        <blockquote>Como defender uma decisão técnica sem transformar a conversa em uma disputa?</blockquote>
+      </aside>
+    </section>
+
+    <section class="slide">
+      <div class="content">
+        <div class="chapter">Capítulo 26</div>
+        <h1>Interseções arquiteturais</h1>
+        <p class="thesis">A arquitetura precisa permanecer alinhada aos vários aspectos técnicos e organizacionais que permitem sua execução.</p>
+        <ul>
+          <li>Código, infraestrutura e topologia de dados devem sustentar as características e restrições arquiteturais.</li>
+          <li>Práticas de engenharia e topologia das equipes precisam corresponder ao estilo arquitetural.</li>
+          <li>Integrações, padrões empresariais, ambiente de negócio e IA generativa também formam interseções relevantes.</li>
+        </ul>
+      </div>
+      <aside class="visual">
+        <div class="number">26</div>
+        <div class="keywords"><span>Alinhamento</span><span>Ambiente</span><span>Negócio</span></div>
+        <blockquote>Qual desalinhamento entre arquitetura, dados, infraestrutura ou equipes gera mais impacto?</blockquote>
+      </aside>
+    </section>
+
+    <section class="slide">
+      <div class="content">
+        <div class="chapter">Capítulo 27</div>
+        <h1 class="long-title">As leis da arquitetura de software revisitadas</h1>
+        <p class="thesis">O trabalho central do arquiteto é analisar trade-offs de maneira objetiva e contextualizada.</p>
+        <ul>
+          <li>Toda decisão arquitetural envolve trade-offs.</li>
+          <li>Registrar por que uma solução foi escolhida preserva o contexto que não aparece no desenho final.</li>
+          <li>As decisões existem em um espectro, precisam de critérios ponderados e devem ser reavaliadas quando o contexto muda.</li>
+        </ul>
+      </div>
+      <aside class="visual">
+        <div class="number">27</div>
+        <div class="keywords"><span>Trade-offs</span><span>Contexto</span><span>Revisão</span></div>
+        <blockquote>Se toda escolha tem trade-offs, quais critérios realmente pesam neste contexto?</blockquote>
+      </aside>
+    </section>
+
+    <section class="slide final-slide">
+      <div class="content">
+        <div class="chapter">Síntese dos capítulos 21 a 27</div>
+        <h1>O que levamos desta leitura</h1>
+        <p class="thesis">Um arquiteto eficaz combina conhecimento técnico com a capacidade de avaliar riscos, explicar decisões e criar alinhamento entre pessoas.</p>
+        <p class="closing">A arquitetura ganha valor quando o contexto orienta as escolhas.</p>
+      </div>
+      <div class="final-map" aria-label="Conceitos centrais da arquitetura">
+        <div class="map-center">Contexto</div>
+        <div class="map-item">Decidir com clareza</div>
+        <div class="map-item">Antecipar riscos</div>
+        <div class="map-item">Comunicar a arquitetura</div>
+        <div class="map-item">Mobilizar pessoas</div>
+        <div class="map-item">Manter o alinhamento</div>
+        <div class="map-item">Avaliar trade-offs</div>
       </div>
     </section>
-    <section class="slide light diagram" hidden aria-labelledby="slide-6">
-      <div class="canvas">
-        <p class="eyebrow">Amplitude técnica</p>
-        <h2 id="slide-6" tabindex="-1">Amplitude versus profundidade técnica</h2>
-        <svg class="drawing" viewBox="0 0 1130 300" role="img" aria-label="Comparação ilustrativa de dois perfis em linguagens de programação, bancos de dados, mensageria, segurança, computação em nuvem, observabilidade e arquitetura de software. Barras mais altas indicam maior profundidade."><rect x="335" y="12" width="19" height="19" rx="3" fill="#5420b0"/><text x="365" y="28" class="sub">Maior especialização</text><rect x="609" y="12" width="19" height="19" rx="3" fill="#8b65c6"/><text x="639" y="28" class="sub">Maior amplitude</text><path d="M22 201H1108" class="faint"/><rect x="52" y="83" width="29" height="118" rx="4" fill="#5420b0"/><rect x="87" y="136" width="29" height="65" rx="4" fill="#8b65c6"/><text x="84" y="230" class="middle tiny">Linguagens<tspan x="84" dy="22">de programação</tspan></text><rect x="212" y="96" width="29" height="105" rx="4" fill="#5420b0"/><rect x="247" y="125" width="29" height="76" rx="4" fill="#8b65c6"/><text x="244" y="230" class="middle tiny">Bancos<tspan x="244" dy="22">de dados</tspan></text><rect x="372" y="166" width="29" height="35" rx="4" fill="#5420b0"/><rect x="407" y="139" width="29" height="62" rx="4" fill="#8b65c6"/><text x="404" y="230" class="middle tiny">Mensageria</text><path d="M532 199h29" stroke="#5420b0" stroke-width="3"/><rect x="567" y="161" width="29" height="40" rx="4" fill="#8b65c6"/><text x="564" y="230" class="middle tiny">Segurança</text><path d="M692 199h29" stroke="#5420b0" stroke-width="3"/><rect x="727" y="137" width="29" height="64" rx="4" fill="#8b65c6"/><text x="724" y="230" class="middle tiny">Computação<tspan x="724" dy="22">em nuvem</tspan></text><rect x="852" y="161" width="29" height="40" rx="4" fill="#5420b0"/><rect x="887" y="151" width="29" height="50" rx="4" fill="#8b65c6"/><text x="884" y="230" class="middle tiny">Observabilidade</text><path d="M1012 199h29" stroke="#5420b0" stroke-width="3"/><rect x="1047" y="157" width="29" height="44" rx="4" fill="#8b65c6"/><text x="1044" y="230" class="middle tiny">Arquitetura<tspan x="1044" dy="22">de software</tspan></text><text x="565" y="291" class="middle tiny">Barras mais altas indicam maior profundidade.</text></svg><p class="cue">Amplitude ajuda a enxergar opções. Profundidade ajuda a investigá-las.</p>
-          <div class="spectrum-pillars">
-            <div><h3>Dimensões da arquitetura</h3><p>Características arquiteturais · Estilos arquiteturais · Componentes lógicos · Decisões arquiteturais</p><p class="pillars-source">Richards e Ford · 2ª edição · Capítulo 1</p></div>
-            <div><h3>Práticas de engenharia</h3><p>Implementação · Testes · Entrega · Operação</p></div>
-          </div>
-        <p class="pillars-connection">O repertório ajuda a equipe a decidir e a testar como essas escolhas funcionam na prática.</p>
+
+    <section class="slide thanks-slide">
+      <div class="content">
+        <div class="chapter">Clube de leitura · Encerramento</div>
+        <h1>Obrigado pela participação</h1>
+        <p class="special-thanks">Obrigado a todas as pessoas que fizeram parte desta jornada, compartilharam experiências e enriqueceram cada encontro. Um agradecimento especial ao <strong>Matheus Fidelis</strong>, que também participou deste encerramento.</p>
       </div>
-    </section>
-    <section class="slide light diagram" hidden aria-labelledby="slide-7">
-      <div class="canvas">
-        <p class="eyebrow">Amplitude técnica</p>
-        <h2 id="slide-7" tabindex="-1">A pirâmide do conhecimento</h2>
-        <svg class="drawing" viewBox="0 0 1090 340" role="img" aria-label="Pirâmide do conhecimento, do topo à base. Sei chamar uma API. Sei que filas existem e ainda preciso aprender a operá-las. Só depois de descobrir o padrão outbox passei a considerá-lo uma opção.">
-          <path d="M220 12 L269 107 H171 Z" class="region"/>
-          <path d="M166 117 H274 L325 215 H115 Z" class="region medium"/>
-          <path d="M110 225 H330 L383 327 H57 Z" class="region soft"/>
-          <path d="M250 70H433 M299 165H433 M354 273H433" class="faint"/>
-          <circle cx="433" cy="70" r="5" class="fill"/><circle cx="433" cy="165" r="5" class="fill"/><circle cx="433" cy="273" r="5" class="fill"/>
-          <text x="456" y="64" class="accent">O que sei</text>
-          <text x="456" y="94" class="sub">Sei fazer uma chamada a uma API.</text>
-          <text x="456" y="159" class="accent">O que sei que não sei</text>
-          <text x="456" y="189" class="sub">Conheço filas, mas ainda preciso aprender a operá-las.</text>
-          <text x="456" y="267" class="accent">O que não sei que não sei</text>
-          <text x="456" y="297" class="sub">Antes de descobrir o padrão outbox, ele nem era uma opção.</text>
-        </svg><p class="cue">Descobrir que uma abordagem existe já muda as alternativas que consigo avaliar.</p>
-      </div>
-    </section>
-    <section class="slide dark photo-stage" hidden aria-labelledby="slide-8">
-      <div class="canvas">
-        <p class="eyebrow">Amplitude técnica</p>
-        <h2 id="slide-8" tabindex="-1">Frozen Caveman Antipattern</h2>
-        <div class="editorial"><div class="frozen-example">
-          <p class="big">Usar experiências e conhecimentos do passado sem reavaliar o contexto atual.</p>
-          <blockquote>“A fila atrasou as entregas naquele projeto. Melhor descartar mensageria aqui também.”</blockquote>
-          <p class="cue">O que causou o atraso? Essas condições se repetem aqui?</p>
-        </div><img class="editorial-photo" src="devfest-fotografias/legado.jpg" alt="Detalhe de um computador antigo"></div>
-      </div>
-    </section>
-    <section class="slide light diagram-stage" hidden aria-labelledby="slide-9">
-      <div class="canvas">
-        <p class="eyebrow">Amplitude técnica</p>
-        <h2 id="slide-9" tabindex="-1">Radar tecnológico pessoal</h2>
-        <div class="editorial">
-          <dl class="radar-actions">
-            <div><dt>1 · Adotar</dt><dd>Use quando houver evidência de que vale para o seu contexto.</dd></div>
-            <div><dt>2 · Experimentar</dt><dd>Teste em pequena escala e registre o que funciona e os limites.</dd></div>
-            <div><dt>3 · Avaliar</dt><dd>Acompanhe o que está ganhando espaço e investigue onde faz sentido.</dd></div>
-            <div><dt>4 · Cautela</dt><dd>Registre riscos e razões para evitar ou reavaliar a opção.</dd></div>
-          </dl>
-          <svg class="drawing" viewBox="0 0 560 325" role="img" aria-label="Radar com quatro anéis. Do centro à borda: 1 Adotar, 2 Experimentar, 3 Avaliar e 4 Cautela.">
-            <path d="M35 270 A245 245 0 0 1 525 270Z" fill="#e7e1ef"/>
-            <path d="M97 270 A183 183 0 0 1 463 270Z" class="region soft"/>
-            <path d="M159 270 A121 121 0 0 1 401 270Z" class="region medium"/>
-            <path d="M221 270 A59 59 0 0 1 339 270Z" class="region"/>
-            <path d="M35 270 A245 245 0 0 1 525 270 M97 270 A183 183 0 0 1 463 270 M159 270 A121 121 0 0 1 401 270 M221 270 A59 59 0 0 1 339 270 M35 270H525" class="ink"/>
-            <circle cx="280" cy="56" r="18" class="fill"/><text x="280" y="64" class="middle radar-on-dark">4</text>
-            <circle cx="280" cy="118" r="18" class="fill"/><text x="280" y="126" class="middle radar-on-dark">3</text>
-            <circle cx="280" cy="180" r="18" class="fill"/><text x="280" y="188" class="middle radar-on-dark">2</text>
-            <circle cx="280" cy="241" r="18" class="radar-inner-dot"/><text x="280" y="249" class="middle accent">1</text>
-            <text x="280" y="312" class="middle sub">Ferramentas · técnicas · plataformas</text>
-          </svg>
-        </div>
-        <p class="cue">Inspirado no <a href="https://www.thoughtworks.com/radar/faq">Technology Radar da Thoughtworks</a>.</p>
-      </div>
-    </section>
-    <section class="slide dark statement" hidden aria-labelledby="slide-10">
-      <div class="canvas">
-        <p class="eyebrow">Trade-offs</p>
-        <h2 id="slide-10" tabindex="-1">Análise de trade-offs</h2>
-        <blockquote class="law"><p>Tudo na arquitetura de software é um trade-off.</p><cite>Mark Richards e Neal Ford · 1ª lei · caps. 1 e 27, 2ª ed.</cite></blockquote><p class="cue">Toda escolha tem consequências. Que custo aceitamos?</p>
-      </div>
-    </section>
-    <section class="slide light diagram" hidden aria-labelledby="slide-11">
-      <div class="canvas">
-        <p class="eyebrow">Trade-offs</p>
-        <h2 id="slide-11" tabindex="-1">O que é um trade-off?</h2>
-        <p class="trade-definition">Uma escolha que envolve priorizar determinados benefícios em detrimento de outros, aceitando conscientemente custos, riscos ou limitações.</p>
-        <svg class="drawing trade-diagram" viewBox="0 0 980 220" role="img" aria-label="Uma decisão liga os ganhos priorizados às contrapartidas aceitas.">
-          <path d="M205 114 H775" class="ink"/>
-          <circle cx="205" cy="114" r="7" class="fill"/><circle cx="775" cy="114" r="7" class="fill"/>
-          <path d="M490 60 L544 114 L490 168 L436 114 Z" class="region"/>
-          <text x="205" y="76" class="middle accent">Ganhos priorizados</text>
-          <text x="775" y="76" class="middle accent">Contrapartidas aceitas</text>
-          <text x="490" y="121" class="middle trade-node">Escolha</text>
-          <text x="205" y="167" class="middle sub">O que melhora?</text>
-          <text x="775" y="167" class="middle sub">O que passa a custar?</text>
-        </svg>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-12">
-      <div class="canvas">
-        <p class="eyebrow">Trade-offs</p>
-        <h2 id="slide-12" tabindex="-1">Trade-offs no cotidiano do desenvolvimento</h2>
-        <table class="trade-matrix" aria-label="Ganhos e contrapartidas de decisões de desenvolvimento">
-          <thead><tr><th scope="col">Decisão</th><th scope="col">Possíveis ganhos</th><th scope="col">Contrapartidas</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Cache</th><td>Leituras mais rápidas</td><td>Invalidação e risco de dados desatualizados</td></tr>
-            <tr><th scope="row">Microsserviços</th><td>Autonomia de implantação</td><td>Complexidade de um sistema distribuído</td></tr>
-            <tr><th scope="row">Mensageria</th><td>Desacoplamento no tempo</td><td>Tratamento de duplicatas, atrasos e falhas</td></tr>
-            <tr><th scope="row">Redundância</th><td>Maior disponibilidade</td><td>Custo e complexidade operacional</td></tr>
-          </tbody>
-        </table><p class="cue">Os efeitos dependem do contexto e da implementação.</p>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-13">
-      <div class="canvas">
-        <p class="eyebrow">Trade-offs</p>
-        <h2 id="slide-13" tabindex="-1">Como analisar trade-offs?</h2>
-        <ol class="decision-cycle trade-method">
-          <li><strong>Compreender o problema</strong><span>Que resultado precisamos alcançar?</span></li>
-          <li><strong>Identificar alternativas</strong><span>Que opções fazem sentido?</span></li>
-          <li><strong>Definir critérios</strong><span>O que importa para comparar as opções?</span></li>
-          <li><strong>Avaliar consequências</strong><span>Que benefícios, custos e riscos cada opção traz?</span></li>
-          <li><strong>Justificar a decisão</strong><span>Por que vale aceitar essas contrapartidas neste contexto?</span></li>
-        </ol>
-      </div>
-    </section>
-    <section class="slide dark statement" hidden aria-labelledby="slide-14">
-      <div class="canvas">
-        <p class="eyebrow">Trade-offs</p>
-        <h2 id="slide-14" tabindex="-1">A importância do contexto</h2>
-        <p class="definition">Não existe uma arquitetura melhor em todos os aspectos. Existe uma arquitetura mais adequada a determinado contexto.</p><p class="cue trade-transition">Mas como sabemos o que priorizar?</p>
-      </div>
-    </section>
-    <section class="slide dark statement" hidden aria-labelledby="slide-15">
-      <div class="canvas">
-        <p class="eyebrow">Direcionadores de negócio</p>
-        <h2 id="slide-15" tabindex="-1">Compreendendo os direcionadores de negócio</h2>
-        <blockquote class="law"><p>O porquê é mais importante que o como.</p><cite>Mark Richards e Neal Ford · 2ª lei · caps. 1 e 27, 2ª ed.</cite></blockquote>
-        <p class="cue">O que motiva nossas decisões técnicas?</p>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-16">
-      <div class="canvas">
-        <p class="eyebrow">Direcionadores de negócio</p>
-        <h2 id="slide-16" tabindex="-1">O que são direcionadores de negócio?</h2>
-        <p class="trade-definition">Objetivos, necessidades e restrições da organização que influenciam as decisões arquiteturais.</p>
-        <dl class="drivers-examples">
-          <div><dt>Crescimento</dt><dd>Atender mais clientes.</dd></div>
-          <div><dt>Eficiência financeira</dt><dd>Reduzir custos operacionais.</dd></div>
-          <div><dt>Continuidade do negócio</dt><dd>Evitar interrupções.</dd></div>
-          <div><dt>Time to market</dt><dd>Entregar funcionalidades rapidamente.</dd></div>
-        </dl>
-        <p class="cue">A tecnologia é um meio para alcançar um objetivo.</p>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-17">
-      <div class="canvas">
-        <p class="eyebrow">Direcionadores de negócio</p>
-        <h2 id="slide-17" tabindex="-1">Requisitos e características arquiteturais</h2>
-        <div class="closing-compare">
-          <div><h3>Requisitos funcionais</h3><p class="big">O que o sistema faz</p><p>Cadastrar clientes, processar pagamentos e consultar produtos.</p></div>
-          <div><h3>Características arquiteturais</h3><p class="big">Quais qualidades o sistema precisa apresentar</p><p>Desempenho, disponibilidade, escalabilidade e manutenibilidade.</p></div>
-        </div>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-18">
-      <div class="canvas">
-        <p class="eyebrow">Direcionadores de negócio</p>
-        <h2 id="slide-18" tabindex="-1">Traduzindo necessidades de negócio</h2>
-        <table class="trade-matrix driver-matrix" aria-label="Direcionadores e possíveis características prioritárias">
-          <thead><tr><th scope="col">Direcionador de negócio</th><th scope="col">Possíveis prioridades arquiteturais</th></tr></thead>
-          <tbody><tr><th scope="row">Crescimento da base de clientes</th><td>Escalabilidade</td></tr><tr><th scope="row">Continuidade de operações críticas</th><td>Disponibilidade e resiliência</td></tr><tr><th scope="row">Entrega rápida de funcionalidades</th><td>Modificabilidade e facilidade de implantação</td></tr><tr><th scope="row">Proteção de informações sensíveis</th><td>Segurança</td></tr><tr><th scope="row">Redução de despesas operacionais</th><td>Eficiência de recursos</td></tr></tbody>
-        </table>
-        <p class="cue">O contexto define quais características ganham prioridade.</p>
-      </div>
-    </section>
-    <section class="slide dark" hidden aria-labelledby="slide-19">
-      <div class="canvas">
-        <p class="eyebrow">Direcionadores de negócio</p>
-        <h2 id="slide-19" tabindex="-1">Da necessidade à decisão arquitetural</h2>
-        <ol class="closing-flow"><li><strong>1</strong><span>Direcionadores de negócio</span></li><li><strong>2</strong><span>Características arquiteturais prioritárias</span></li><li><strong>3</strong><span>Critérios mensuráveis</span></li><li><strong>4</strong><span>Alternativas técnicas</span></li><li><strong>5</strong><span>Análise de trade-offs</span></li><li><strong>6</strong><span>Decisão arquitetural</span></li><li><strong>7</strong><span>Validação</span></li></ol>
-        <p class="cue">↺ A evidência da validação pode levar à revisão dos critérios ou da decisão.</p>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-20">
-      <div class="canvas">
-        <p class="eyebrow">Aplicação prática</p>
-        <h2 id="slide-20" tabindex="-1">Pensamento arquitetural no dia a dia</h2>
-        <dl class="closing-practices"><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h16M4 18h9"/></svg>Refinamentos</dt><dd>Compreenda o problema e questione premissas.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18V6m0 6h6l7-6m-7 6 7 6"/></svg>Decisões técnicas</dt><dd>Considere alternativas.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg>Code reviews</dt><dd>Avalie o impacto da mudança para além da qualidade do código.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z M9 11h6m-6 4h6"/></svg>Documentação</dt><dd>Registre as razões das decisões.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>Produção</dt><dd>Observe resultados e revise escolhas.</dd></div></dl>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-21">
-      <div class="canvas">
-        <p class="eyebrow">Checklist</p>
-        <h2 id="slide-21" tabindex="-1">Antes de tomar uma decisão técnica...</h2>
-        <ol class="checklist closing-checklist"><li>Qual problema estamos tentando resolver?</li><li>Qual é o contexto de negócio?</li><li>Quais alternativas conhecemos?</li><li>Quais características precisamos priorizar?</li><li>Quais trade-offs estamos aceitando?</li><li>Como saberemos se a decisão foi adequada?</li></ol>
-      </div>
-    </section>
-    <section class="slide light" hidden aria-labelledby="slide-22">
-      <div class="canvas bibliography">
-        <figure class="book-display"><img class="book" src="../capa-fundamentos-arquitetura-2ed.jpg" alt="Capa de Fundamentos da Arquitetura de Software"></figure>
-        <div>
-          <p class="eyebrow">Referência</p>
-          <h2 id="slide-22" tabindex="-1">Da leitura à prática</h2>
-          <p class="big">Fundamentos da Arquitetura de Software</p>
-          <p class="book-credit">Mark Richards e Neal Ford · 2ª edição</p>
-          <div class="chapter"><p class="cue">Capítulo 2 · Pensamento Arquitetural</p><p>A palestra nasceu das leituras e das trocas de experiências no Leitura Dev sobre decisões que tomamos no trabalho.</p></div>
-        </div>
-      </div>
-    </section>
-    <section class="slide dark statement" hidden aria-labelledby="slide-23">
-      <div class="canvas">
-        <p class="eyebrow">Encerramento</p>
-        <h2 id="slide-23" tabindex="-1">Você não precisa ser arquiteto para pensar arquiteturalmente.</h2>
-        <p class="big closing-message">Compreenda o contexto. Conheça as alternativas. Avalie as consequências.</p>
-      </div>
-    </section>
-    <section class="slide dark statement" hidden aria-labelledby="slide-24">
-      <div class="canvas closing-layout">
-        <div class="closing-intro">
-          <p class="eyebrow">Perguntas e troca de experiências</p>
-          <h2 id="slide-24" tabindex="-1">Vamos <span>conversar?</span></h2>
-          <p class="closing-name">Jackeline Nascimento</p>
-        </div>
-        <div class="closing-contacts">
-          <a href="https://br.linkedin.com/in/jackelinenascimento">
-            <img src="devfest-qr-linkedin.png" alt="Código QR do LinkedIn de Jackeline Nascimento">
-            <strong>LinkedIn</strong><span>jackelinenascimento</span>
-          </a>
-          <a href="https://leitura.dev/">
-            <img src="devfest-qr-leitura-dev.png" alt="Código QR do site leitura.dev">
-            <strong>Leitura Dev</strong><span>leitura.dev</span>
-          </a>
+      <div class="feedback-callout">
+        <h2>Conte como foi essa experiência</h2>
+        <div class="feedback-actions" style="align-items: center">
+          <img class="feedback-qr" src="forms-feedback-qr.png" alt="QR Code para abrir o formulário de feedback">
         </div>
       </div>
     </section>
   </main>
-  <nav aria-label="Controles da apresentação">
-    <button id="previous" title="Seta para a esquerda">Anterior</button>
-    <span id="status" aria-live="polite"></span>
-    <button id="next" title="Seta para a direita ou espaço">Próximo</button>
-    <button id="fullscreen" title="F" aria-pressed="false">Tela cheia</button>
-  </nav>
+
+  <footer class="footer">
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+    <div class="controls">
+      <button id="prev" type="button" aria-label="Slide anterior">←</button>
+      <div class="counter"><span id="current">1</span> / <span id="total">10</span></div>
+      <button id="next" type="button" aria-label="Próximo slide">→</button>
+      <button id="fullscreen" type="button" aria-label="Entrar em tela inteira" title="Tela inteira (F)">⛶</button>
+    </div>
+  </footer>
+
   <script>
     const slides = [...document.querySelectorAll('.slide')];
-    const previous = document.querySelector('#previous');
-    const next = document.querySelector('#next');
-    const fullscreen = document.querySelector('#fullscreen');
-    const status = document.querySelector('#status');
-    let index = 0;
+    const currentLabel = document.querySelector('#current');
+    const totalLabel = document.querySelector('#total');
+    const progress = document.querySelector('#progress');
+    const fullscreenButton = document.querySelector('#fullscreen');
+    let current = 0;
 
-    function showSlide(target) {
-      index = Math.max(0, Math.min(target, slides.length - 1));
-      slides.forEach((slide, position) => {
-        slide.hidden = position !== index;
-      });
-      previous.disabled = index === 0;
-      next.disabled = index === slides.length - 1;
-      status.textContent = (index + 1) + ' / ' + slides.length;
-      slides[index].querySelector('h1, h2').focus({preventScroll: true});
-      window.scrollTo(0, 0);
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, position) => slide.classList.toggle('active', position === current));
+      currentLabel.textContent = current + 1;
+      totalLabel.textContent = slides.length;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      history.replaceState(null, '', `#${current + 1}`);
     }
 
-    function advance() {
-      if (!next.disabled) showSlide(index + 1);
-    }
+    document.querySelector('#prev').addEventListener('click', () => show(current - 1));
+    document.querySelector('#next').addEventListener('click', () => show(current + 1));
 
-    previous.addEventListener('click', () => showSlide(index - 1));
-    next.addEventListener('click', advance);
-    fullscreen.hidden = !document.fullscreenEnabled;
-    fullscreen.addEventListener('click', async () => {
+    async function toggleFullscreen() {
       try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await document.documentElement.requestFullscreen();
-      } catch {
-        status.textContent = 'Tela cheia indisponível';
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        console.warn('Não foi possível alternar o modo de tela inteira.', error);
       }
-    });
-    document.addEventListener('fullscreenchange', () => {
-      fullscreen.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+    }
+
+    function updateFullscreenButton() {
+      const active = Boolean(document.fullscreenElement);
+      fullscreenButton.textContent = active ? '×' : '⛶';
+      fullscreenButton.setAttribute('aria-label', active ? 'Sair da tela inteira' : 'Entrar em tela inteira');
+      fullscreenButton.title = active ? 'Sair da tela inteira (F)' : 'Tela inteira (F)';
+    }
+
+    fullscreenButton.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+
+    addEventListener('keydown', event => {
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) show(current + 1);
+      if (['ArrowLeft', 'PageUp'].includes(event.key)) show(current - 1);
+      if (event.key === 'Home') show(0);
+      if (event.key === 'End') show(slides.length - 1);
+      if (event.key.toLowerCase() === 'f') toggleFullscreen();
     });
 
-    document.addEventListener('keydown', event => {
-      const key = event.key.toLowerCase();
-      if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
-      if (key === ' ' && event.target.closest?.('button, a')) return;
-      switch (key) {
-        case 'arrowright': case 'pagedown': case ' ': advance(); break;
-        case 'arrowleft': case 'pageup': if (!previous.disabled) showSlide(index - 1); break;
-        case 'home': showSlide(0); break;
-        case 'end': showSlide(slides.length - 1); break;
-        case 'f': if (!fullscreen.hidden) fullscreen.click(); break;
-        default: return;
-      }
-      event.preventDefault();
-    });
-
-    showSlide(0);
+    const initial = Number(location.hash.slice(1)) - 1;
+    show(Number.isInteger(initial) && initial >= 0 && initial < slides.length ? initial : 0);
   </script>
 </body>
 </html>
